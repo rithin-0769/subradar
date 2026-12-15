@@ -29,18 +29,18 @@ interface LandingClientProps {
 
 const PREVIEW_ROWS = [
   {
-    raw: "NETFLIX.COM 866-579-7172 [REDACTED-CARD]",
+    raw: "UPI/NETFLIX.COM MUMBAI [REDACTED-CARD]",
     brand: "Netflix",
     category: "Video Streaming",
-    amount: "$17.99/mo",
-    badge: "+16.1% Hike",
+    amount: "₹749/mo",
+    badge: "+15.4% Hike",
     badgeTone: "rose" as const,
   },
   {
     raw: "GOOGLE *SVCS ONE / DROPBOX*849201",
     brand: "Cloud Storage (3x)",
     category: "Overlap Cluster",
-    amount: "$24.97/mo",
+    amount: "₹1,034/mo",
     badge: "Overlap",
     badgeTone: "amber" as const,
   },
@@ -48,28 +48,28 @@ const PREVIEW_ROWS = [
     raw: "MICROSOFT*365 PERS ANNUAL",
     brand: "Microsoft 365",
     category: "Productivity & SaaS",
-    amount: "$99.99/yr",
+    amount: "₹4,899/yr",
     badge: "Confirm Annual",
     badgeTone: "indigo" as const,
   },
   {
-    raw: "PG&E ELECTRIC SVC [REDACTED-ACCT]",
-    brand: "PG&E Electric",
+    raw: "BHARTI AIRTEL FIBER [REDACTED-ACCT]",
+    brand: "Airtel Fiber",
     category: "Variable Utility",
-    amount: "$94.10/mo",
+    amount: "₹1,299/mo",
     badge: "Normal (+5.1%)",
     badgeTone: "emerald" as const,
   },
   {
-    raw: "SKILLSHARE*TRIAL + -$168.00 REFUND",
-    brand: "Skillshare",
+    raw: "SONYLIV*TRIAL + -₹999 REFUND",
+    brand: "SonyLIV",
     category: "14-Day Reversal",
-    amount: "$0.00 net",
+    amount: "₹0.00 net",
     badge: "Netted Out",
     badgeTone: "slate" as const,
   },
   {
-    raw: "STARBUCKS STORE #4921 / AMZN MKTP US*2K9",
+    raw: "TATA STARBUCKS / UPI/SWIGGY ORDER",
     brand: "Non-Subscription",
     category: "Excluded from Burn",
     amount: "Filtered",
@@ -258,11 +258,11 @@ export function LandingClient({ initialUser }: LandingClientProps) {
                   <div className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-emerald-500" />
                     <span className="font-mono text-[11px] font-medium text-slate-600">
-                      audit_preview · chase_sapphire_6mo.csv
+                      audit_preview · hdfc_statement_6mo.csv
                     </span>
                   </div>
                   <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
-                    $780.84/yr savings found
+                    ₹16,800/yr savings found
                   </span>
                 </div>
 
@@ -421,12 +421,12 @@ export function LandingClient({ initialUser }: LandingClientProps) {
                 {
                   icon: RefreshCcw,
                   title: "14-Day Refund & Reversal Netting",
-                  desc: "A $168 trial renewal followed by a -$168 refund within 14 days is automatically paired and excluded from your active burn rate.",
+                  desc: "A ₹999 trial renewal followed by a -₹999 refund within 14 days is automatically paired and excluded from your active burn rate.",
                 },
                 {
                   icon: Layers,
                   title: "Variable Utility & Usage Guard",
-                  desc: "Electricity (PG&E) and metered cloud (AWS, Vercel) are tracked on cadence without false alarms unless spend spikes by over 25%.",
+                  desc: "Telecom/broadband (Airtel, JioFiber) and metered cloud (AWS, Vercel) are tracked on cadence without false alarms unless spend spikes by over 25%.",
                 },
                 {
                   icon: Lock,

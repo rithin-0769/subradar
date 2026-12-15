@@ -81,7 +81,7 @@ export const subscriptions = pgTable(
       precision: 10,
       scale: 2,
     }).notNull(),
-    currency: text("currency").default("USD").notNull(),
+    currency: text("currency").default("INR").notNull(),
     lastChargeDate: date("last_charge_date").notNull(),
     nextExpectedDate: date("next_expected_date"),
     status: text("status").default("active").notNull(), // 'active' | 'cancelled' | 'pending_confirmation' | 'dismissed'

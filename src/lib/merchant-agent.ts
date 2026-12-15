@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SUBSCRIPTION_CATEGORIES } from "./utils";
+import { formatCurrency, formatDateShort, SUBSCRIPTION_CATEGORIES } from "./utils";
 import { buildMerchantDedupKey } from "./sanitizer";
 
 export interface NormalizedMerchant {
@@ -119,6 +119,121 @@ const MERCHANT_RULES: MerchantRule[] = [
     category: "Other",
     isLikelySubscription: false,
     confidence: 96,
+  },
+  // ---- Indian Lifestyle & Quick Commerce (memberships first, then one-off orders) ----
+  {
+    pattern: /\b(?:SWIGGY\s*ONE|BUNDL.*ONE)\b/i,
+    canonicalName: "Swiggy One",
+    category: "Shopping Membership",
+    isLikelySubscription: true,
+    supportEmail: "support@swiggy.in",
+    confidence: 97,
+  },
+  {
+    pattern: /\b(?:ZOMATO\s*GOLD|ZOMATO\s*PRO)\b/i,
+    canonicalName: "Zomato Gold",
+    category: "Shopping Membership",
+    isLikelySubscription: true,
+    supportEmail: "support@zomato.com",
+    confidence: 97,
+  },
+  {
+    pattern: /\b(?:TIMES\s*PRIME|TIMESPRIME)\b/i,
+    canonicalName: "Times Prime",
+    category: "Shopping Membership",
+    isLikelySubscription: true,
+    isKnownAnnual: true,
+    supportEmail: "support@timesprime.com",
+    confidence: 97,
+  },
+  {
+    pattern: /\b(?:SWIGGY|ZOMATO|BLINKIT|ZEPTO|BIGBASKET|INSTAMART)\b/i,
+    canonicalName: "Food & Quick Commerce",
+    category: "Other",
+    isLikelySubscription: false,
+    confidence: 96,
+  },
+
+  // ---- Indian OTT & Video Streaming ----
+  {
+    pattern: /\b(?:JIOHOTSTAR|JIO\s*HOTSTAR|DISNEY\s*\*?\s*HOTSTAR|HOTSTAR)\b/i,
+    canonicalName: "JioHotstar",
+    category: "Video Streaming",
+    isLikelySubscription: true,
+    supportEmail: "hello@jiohotstar.com",
+    confidence: 99,
+  },
+  {
+    pattern: /\b(?:SONYLIV|SONY\s*LIV|CULVER\s*MAX)\b/i,
+    canonicalName: "SonyLIV",
+    category: "Video Streaming",
+    isLikelySubscription: true,
+    supportEmail: "customersupport@sonyliv.com",
+    confidence: 98,
+  },
+  {
+    pattern: /\b(?:ZEE5|ZEE\s*ENTERTAINMENT)\b/i,
+    canonicalName: "ZEE5",
+    category: "Video Streaming",
+    isLikelySubscription: true,
+    supportEmail: "support.in@zee5.com",
+    confidence: 98,
+  },
+  {
+    pattern: /\b(?:JIOCINEMA|JIO\s*CINEMA|VIACOM18)\b/i,
+    canonicalName: "JioCinema",
+    category: "Video Streaming",
+    isLikelySubscription: true,
+    supportEmail: "care@jiocinema.com",
+    confidence: 97,
+  },
+
+  // ---- Indian Fitness & Wellness ----
+  {
+    pattern: /\b(?:CULT\.?FIT|CURE\.?FIT|CULTFIT)\b/i,
+    canonicalName: "Cult.fit",
+    category: "Fitness & Wellness",
+    isLikelySubscription: true,
+    supportEmail: "hello@cult.fit",
+    confidence: 98,
+  },
+
+  // ---- Indian Telecom & Broadband ----
+  {
+    pattern: /\b(?:AIRTEL|BHARTI\s*AIRTEL|AIRTEL\s*FIBER|AIRTEL\s*BLACK)\b/i,
+    canonicalName: "Airtel",
+    category: "Utilities & Telecom",
+    isLikelySubscription: true,
+    isVariableUtility: true,
+    supportEmail: "121@airtel.com",
+    confidence: 97,
+  },
+  {
+    pattern: /\b(?:JIOFIBER|JIO\s*FIBER|RELIANCE\s*JIO|JIO\s*POSTPAID)\b/i,
+    canonicalName: "JioFiber",
+    category: "Utilities & Telecom",
+    isLikelySubscription: true,
+    isVariableUtility: true,
+    supportEmail: "care@jio.com",
+    confidence: 97,
+  },
+  {
+    pattern: /\b(?:VODAFONE\s*IDEA|MYVI|\bVI\s*(?:POSTPAID|RECHARGE|BILL))\b/i,
+    canonicalName: "Vi (Vodafone Idea)",
+    category: "Utilities & Telecom",
+    isLikelySubscription: true,
+    isVariableUtility: true,
+    supportEmail: "customercare@vodafoneidea.com",
+    confidence: 95,
+  },
+  {
+    pattern: /\b(?:ACT\s*FIBERNET|ATRIA\s*CONVERGENCE)\b/i,
+    canonicalName: "ACT Fibernet",
+    category: "Utilities & Telecom",
+    isLikelySubscription: true,
+    isVariableUtility: true,
+    supportEmail: "helpdesk@actcorp.in",
+    confidence: 97,
   },
 
   // ---- Video Streaming ----
@@ -1010,8 +1125,9 @@ export async function draftActionEmail(params: DraftEmailParams): Promise<{
   body: string;
   engineMode: string;
 }> {
-  const amt = `$${params.currentAmount.toFixed(2)}`;
-  const prevAmt = params.previousAmount ? `$${params.previousAmount.toFixed(2)}` : null;
+  const amt = formatCurrency(params.currentAmount);
+  const prevAmt = params.previousAmount ? formatCurrency(params.previousAmount) : null;
+  const chargeDateFormatted = formatDateShort(params.lastChargeDate);
   const hasHike =
     params.previousAmount !== null && params.currentAmount > params.previousAmount * 1.02;
 
@@ -1086,11 +1202,11 @@ export async function draftActionEmail(params: DraftEmailParams): Promise<{
           : `I am currently reviewing my recurring subscriptions and no longer require this service.`;
 
     if (params.tone === "concise") {
-      body = `${greeting}\n\nPlease cancel my ${params.billingCycle} ${params.merchantName} subscription associated with ${params.userEmail} effective immediately and disable future auto-renewals.\n\nMost recent charge: ${amt} on ${params.lastChargeDate}.\n\n${signOff}`;
+      body = `${greeting}\n\nPlease cancel my ${params.billingCycle} ${params.merchantName} subscription associated with ${params.userEmail} effective immediately and revoke any active UPI AutoPay / RBI card e-mandate.\n\nMost recent charge: ${amt} on ${chargeDateFormatted}.\n\n${signOff}`;
     } else if (params.tone === "firm") {
-      body = `${greeting}\n\nI am writing to formally request the cancellation of my ${params.billingCycle} ${params.merchantName} subscription and the immediate removal of recurring auto-renewal authorization on my account (${params.userEmail}).\n\n• Merchant: ${params.merchantName}\n• Most Recent Charge: ${amt} on ${params.lastChargeDate}\n• Billing Cycle: ${params.billingCycle}\n\n${reasonLine} Please confirm the effective cancellation date and that no further charges will be billed to my payment method.\n\n${signOff}`;
+      body = `${greeting}\n\nI am writing to formally request the cancellation of my ${params.billingCycle} ${params.merchantName} subscription and the immediate revocation of any recurring UPI AutoPay or RBI e-mandate / standing instruction on my account (${params.userEmail}).\n\n• Merchant: ${params.merchantName}\n• Most Recent Charge: ${amt} on ${chargeDateFormatted}\n• Billing Cycle: ${params.billingCycle}\n\n${reasonLine} Please confirm the effective cancellation date and that no further auto-debits will be initiated.\n\n${signOff}`;
     } else {
-      body = `${greeting}\n\nI hope you're having a great day. I would like to cancel my ${params.billingCycle} ${params.merchantName} subscription linked to ${params.userEmail} prior to the next billing cycle.\n\nFor reference, my most recent charge was ${amt} on ${params.lastChargeDate}. ${reasonLine}\n\nCould you please confirm once auto-renewal has been turned off and share the date my access will end?\n\n${signOff}`;
+      body = `${greeting}\n\nI hope you're having a great day. I would like to cancel my ${params.billingCycle} ${params.merchantName} subscription linked to ${params.userEmail} prior to the next billing cycle and disable any active UPI AutoPay / card e-mandate.\n\nFor reference, my most recent charge was ${amt} on ${chargeDateFormatted}. ${reasonLine}\n\nCould you please confirm once auto-renewal has been turned off and share the date my access will end?\n\n${signOff}`;
     }
   } else if (params.actionType === "refund") {
     subject =

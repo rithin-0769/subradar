@@ -117,8 +117,8 @@ export async function POST(req: Request) {
       billingCycle: sub.billingCycle === "variable" ? "monthly" : sub.billingCycle,
       lastChargeDate: sub.lastChargeDate,
       recipientEmail: recipient,
-      userName: user.isDemo ? "Alex Morgan" : user.name,
-      userEmail: user.isDemo ? "alex.morgan@example.com" : user.email,
+      userName: user.isDemo ? "Aarav Sharma" : user.name,
+      userEmail: user.isDemo ? "aarav.sharma@example.in" : user.email,
       anomalySummary,
     });
 

@@ -158,7 +158,7 @@ export function normalizeClientDate(raw: string): string | null {
     const b = Number(slashMatch[2]);
     let year = Number(slashMatch[3]);
     if (year < 100) year += year >= 70 ? 1900 : 2000;
-    if (a > 12 && b <= 12) return validateIso(year, b, a);
+    if (b <= 12) return validateIso(year, b, a);
     return validateIso(year, a, b);
   }
 
@@ -241,8 +241,11 @@ const DESC_PATTERNS = [
 
 const AMOUNT_PATTERNS = [
   /^amount$/i,
+  /^amount\s*\(inr\)$/i,
   /^amount\s*\(usd\)$/i,
   /^transaction\s*amount$/i,
+  /^inr$/i,
+  /^rupees?$/i,
   /^usd$/i,
   /^total$/i,
   /amount/i,

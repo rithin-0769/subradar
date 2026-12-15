@@ -453,9 +453,16 @@ export function SubscriptionsClient({ user }: SubscriptionsClientProps) {
                         <div className="flex items-center gap-2.5">
                           <BrandAvatar name={sub.canonicalName} size="sm" />
                           <div className="min-w-0">
-                            <p className="truncate font-semibold text-slate-900">
-                              {sub.canonicalName}
-                            </p>
+                            <div className="flex items-center gap-1.5">
+                              <p className="truncate font-semibold text-slate-900">
+                                {sub.canonicalName}
+                              </p>
+                              {sub.notes?.includes("[GST-Eligible]") && (
+                                <span className="inline-flex shrink-0 rounded bg-emerald-50 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
+                                  GST ITC
+                                </span>
+                              )}
+                            </div>
                             <p className="max-w-[210px] truncate font-mono text-[10px] text-slate-400">
                               {sub.sampleDescriptor ?? "Manual entry"}
                             </p>

@@ -131,8 +131,8 @@ export async function POST(req: Request) {
           demoSub.billingCycle === "variable" ? "monthly" : demoSub.billingCycle,
         lastChargeDate: demoSub.lastChargeDate,
         recipientEmail: recipient,
-        userName: "Alex Morgan",
-        userEmail: "alex.morgan@example.com",
+        userName: "Aarav Sharma",
+        userEmail: "aarav.sharma@example.in",
         anomalySummary,
       });
 
@@ -210,8 +210,8 @@ export async function POST(req: Request) {
       billingCycle: sub.billingCycle === "variable" ? "monthly" : sub.billingCycle,
       lastChargeDate: sub.lastChargeDate,
       recipientEmail: recipient,
-      userName: user.isDemo ? "Alex Morgan" : user.name,
-      userEmail: user.isDemo ? "alex.morgan@example.com" : user.email,
+      userName: user.isDemo ? "Aarav Sharma" : user.name,
+      userEmail: user.isDemo ? "aarav.sharma@example.in" : user.email,
       anomalySummary,
     });
 

@@ -149,14 +149,14 @@ export function normalizeDateToIso(raw: string): string | null {
     return validateAndFormatDate(Number(isoMatch[1]), Number(isoMatch[2]), Number(isoMatch[3]));
   }
 
-  // MM/DD/YYYY or MM-DD-YYYY or MM/DD/YY (also handles DD/MM/YYYY if first > 12)
+  // DD/MM/YYYY or DD-MM-YYYY or DD/MM/YY (also handles MM/DD/YYYY if second > 12)
   const slashMatch = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/);
   if (slashMatch) {
     const a = Number(slashMatch[1]);
     const b = Number(slashMatch[2]);
     let year = Number(slashMatch[3]);
     if (year < 100) year += year >= 70 ? 1900 : 2000;
-    if (a > 12 && b <= 12) {
+    if (b <= 12) {
       return validateAndFormatDate(year, b, a);
     }
     return validateAndFormatDate(year, a, b);

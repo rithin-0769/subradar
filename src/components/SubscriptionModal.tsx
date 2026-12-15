@@ -198,14 +198,14 @@ export function SubscriptionModal({
 
             <div>
               <label className="block text-xs font-medium text-slate-700">
-                Current Charge (USD) *
+                Current Charge (INR) *
               </label>
               <input
                 type="number"
                 step="0.01"
                 min="0.01"
                 required
-                placeholder="15.99"
+                placeholder="649.00"
                 value={currentAmount}
                 onChange={(e) => setCurrentAmount(e.target.value)}
                 className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm tabular-nums text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/15"
@@ -214,13 +214,13 @@ export function SubscriptionModal({
 
             <div>
               <label className="block text-xs font-medium text-slate-700">
-                Prior Charge (optional)
+                Prior Charge (INR, optional)
               </label>
               <input
                 type="number"
                 step="0.01"
                 min="0.01"
-                placeholder="12.99"
+                placeholder="499.00"
                 value={previousAmount}
                 onChange={(e) => setPreviousAmount(e.target.value)}
                 className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm tabular-nums text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/15"
@@ -269,7 +269,34 @@ export function SubscriptionModal({
               <strong className="font-medium text-slate-900">
                 Variable Utility / Usage bill
               </strong>{" "}
-              (e.g., AWS, Vercel, electricity). Tracks monthly cadence without false price-hike alerts unless spend spikes by more than 25%.
+              (e.g., Airtel Fiber, JioFiber, AWS, Vercel). Tracks monthly cadence without false price-hike alerts unless spend spikes by more than 25%.
+            </span>
+          </label>
+
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
+            <input
+              type="checkbox"
+              checked={notes.includes("[GST-Eligible]")}
+              onChange={(e) => {
+                if (e.target.checked) {
+                  setNotes((prev) =>
+                    prev.includes("[GST-Eligible]")
+                      ? prev
+                      : prev.trim()
+                        ? `${prev.trim()} [GST-Eligible]`
+                        : "[GST-Eligible]"
+                  );
+                } else {
+                  setNotes((prev) => prev.replace(/\s*\[GST-Eligible\]/g, "").trim());
+                }
+              }}
+              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+            />
+            <span className="text-xs leading-relaxed text-slate-600">
+              <strong className="font-medium text-slate-900">
+                GST / Business Expense
+              </strong>{" "}
+              Tag this subscription for 18% GST Input Tax Credit (ITC) and business expense tracking.
             </span>
           </label>
 

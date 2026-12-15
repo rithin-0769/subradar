@@ -60,9 +60,9 @@ export function formatCurrency(
 ): string {
   const num = typeof value === "string" ? Number.parseFloat(value) : (value ?? 0);
   const safe = Number.isFinite(num) ? num : 0;
-  const formatted = new Intl.NumberFormat("en-US", {
+  const formatted = new Intl.NumberFormat("en-IN", {
     style: "currency",
-    currency: "USD",
+    currency: "INR",
     minimumFractionDigits: options?.compact && Math.abs(safe) >= 100 ? 0 : 2,
     maximumFractionDigits: options?.compact && Math.abs(safe) >= 100 ? 0 : 2,
   }).format(Math.abs(safe));
@@ -78,11 +78,11 @@ export function formatDateShort(dateStr: string | null | undefined): string {
   if (parts.length !== 3) return dateStr;
   const dt = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
   if (Number.isNaN(dt.getTime())) return dateStr;
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
+  return new Intl.DateTimeFormat("en-IN", {
+    day: "2-digit",
+    month: "2-digit",
     year: "numeric",
-    timeZone: "UTC",
+    timeZone: "Asia/Kolkata",
   }).format(dt);
 }
 
@@ -90,10 +90,10 @@ export function formatMonthLabel(ym: string): string {
   const [y, m] = ym.split("-");
   if (!y || !m) return ym;
   const dt = new Date(Date.UTC(Number(y), Number(m) - 1, 1));
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat("en-IN", {
     month: "short",
     year: "2-digit",
-    timeZone: "UTC",
+    timeZone: "Asia/Kolkata",
   }).format(dt);
 }
 

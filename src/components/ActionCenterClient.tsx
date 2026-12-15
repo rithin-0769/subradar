@@ -649,6 +649,20 @@ export function ActionCenterClient({ user }: ActionCenterClientProps) {
                     </button>
                   </div>
                 )}
+
+                <div className="mt-4 rounded-xl border border-indigo-100 bg-indigo-50/60 p-3.5 text-xs text-slate-700">
+                  <p className="font-semibold text-indigo-950">
+                    RBI e-Mandate &amp; UPI AutoPay Revocation Steps
+                  </p>
+                  <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[11.5px] text-slate-600">
+                    <li>
+                      <strong>UPI AutoPay:</strong> Open PhonePe, Google Pay, or Paytm &rarr; <em>Autopay / Mandates</em> &rarr; select {selectedSub.canonicalName} &rarr; tap <strong>Revoke / Pause Mandate</strong>.
+                    </li>
+                    <li>
+                      <strong>Credit / Debit Card (RBI e-Mandate):</strong> Log in to your issuing bank&apos;s e-Mandate portal (e.g. HDFC BillDesk / ICICI / SBI SI Hub) and cancel the standing instruction to block future debits.
+                    </li>
+                  </ul>
+                </div>
               </div>
             )}
 

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
+import { ensureDatabaseSchema } from "@/db/ensure-schema";
 import { users } from "@/db/schema";
 import {
   attachSessionCookie,
@@ -28,6 +29,8 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
+
+    await ensureDatabaseSchema();
 
     const email = parsed.data.email.toLowerCase();
     const existing = await db
@@ -86,6 +89,13 @@ export async function POST(req: Request) {
     return res;
   } catch (err) {
     console.error("POST /api/auth/register error:", err);
+    const msg = err instanceof Error ? err.message : "";
+    if (msg.includes("ECONNREFUSED") || msg.includes("DATABASE_URL")) {
+      return NextResponse.json(
+        { error: "Database is not connected. Set DATABASE_URL in environment variables." },
+        { status: 500 }
+      );
+    }
     return NextResponse.json({ error: "Failed to create account." }, { status: 500 });
   }
 }

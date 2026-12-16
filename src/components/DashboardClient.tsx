@@ -300,8 +300,13 @@ export function DashboardClient({
           body: JSON.stringify({}),
         });
         if (res.ok) {
-          router.push("/dashboard");
-          router.refresh();
+          const data = (await res.json()) as { staticDemo?: boolean };
+          if (data.staticDemo) {
+            setAddModalOpen(true);
+          } else {
+            router.push("/dashboard");
+            router.refresh();
+          }
         }
       } finally {
         setLoadingSample(false);

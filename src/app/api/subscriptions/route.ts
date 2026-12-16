@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { anomalies, subscriptions } from "@/db/schema";
 import { getSessionUser } from "@/lib/auth";
+import { getStaticDemoBundle, STATIC_DEMO_USER } from "@/lib/demoData";
 import { recomputeAnomaliesForUser } from "@/lib/pipeline";
 import { normalizeDateToIso } from "@/lib/sanitizer";
 import {
@@ -38,17 +39,23 @@ export async function GET(req: Request) {
     const categoryFilter = searchParams.get("category") ?? "all";
     const search = (searchParams.get("search") ?? "").trim().toLowerCase();
 
-    const [subs, userAnomalies] = await Promise.all([
-      db
-        .select()
-        .from(subscriptions)
-        .where(eq(subscriptions.userId, user.id))
-        .orderBy(desc(subscriptions.monthlyNormalizedAmount)),
-      db
-        .select()
-        .from(anomalies)
-        .where(and(eq(anomalies.userId, user.id), eq(anomalies.status, "open"))),
-    ]);
+    const [subs, userAnomalies] =
+      user.id === STATIC_DEMO_USER.id
+        ? (() => {
+            const demo = getStaticDemoBundle();
+            return [demo.subscriptions, demo.anomalies.filter((a) => a.status === "open")] as const;
+          })()
+        : await Promise.all([
+            db
+              .select()
+              .from(subscriptions)
+              .where(eq(subscriptions.userId, user.id))
+              .orderBy(desc(subscriptions.monthlyNormalizedAmount)),
+            db
+              .select()
+              .from(anomalies)
+              .where(and(eq(anomalies.userId, user.id), eq(anomalies.status, "open"))),
+          ]);
 
     const anomaliesBySub = new Map<string, typeof userAnomalies>();
     for (const a of userAnomalies) {

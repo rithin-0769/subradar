@@ -60,14 +60,23 @@ const NON_SUB_BLOCKLIST = new Set([
   "Sweetgreen",
   "Dining",
   "Fuel Station",
+  "Food & Quick Commerce",
 ]);
+
+export interface StaticDemoBundle {
+  telemetry: DashboardTelemetry;
+  subscriptions: Subscription[];
+  transactions: Transaction[];
+  anomalies: Anomaly[];
+  batches: UploadBatch[];
+}
 
 /**
  * Generates instant, database-free telemetry for public `/dashboard?demo=true` visits
  * using the exact same deterministic sanitization, refund-netting, recurrence, and anomaly rules
  * as the live PostgreSQL pipeline.
  */
-export function getStaticDemoTelemetry(): DashboardTelemetry {
+export function getStaticDemoBundle(): StaticDemoBundle {
   const now = new Date();
   const rawRows = buildDemoStatementRows(now);
   const batchId = demoUuid("8400", 0);
@@ -505,7 +514,7 @@ export function getStaticDemoTelemetry(): DashboardTelemetry {
   const latestBatch: UploadBatch = {
     id: batchId,
     userId: STATIC_DEMO_USER.id,
-    fileName: "chase_sapphire_6mo_demo.csv",
+    fileName: "hdfc_statement_6mo_demo.csv",
     fileType: "demo",
     totalRows: txs.length,
     insertedRows: txs.length,
@@ -521,7 +530,7 @@ export function getStaticDemoTelemetry(): DashboardTelemetry {
     createdAt: now,
   };
 
-  return {
+  const telemetry: DashboardTelemetry = {
     kpis: {
       monthlyBurn,
       fixedMonthlyBurn,
@@ -554,4 +563,16 @@ export function getStaticDemoTelemetry(): DashboardTelemetry {
     latestBatch,
     totalTransactions: txs.length,
   };
+
+  return {
+    telemetry,
+    subscriptions: subs,
+    transactions: [...txs].sort((a, b) => b.txDate.localeCompare(a.txDate)),
+    anomalies: anomalyList,
+    batches: [latestBatch],
+  };
+}
+
+export function getStaticDemoTelemetry(): DashboardTelemetry {
+  return getStaticDemoBundle().telemetry;
 }

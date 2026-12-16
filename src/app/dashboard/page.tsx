@@ -15,7 +15,7 @@ export default async function DashboardPage({
   const isDemoQuery = params.demo === "true";
   const user = await getSessionUser();
 
-  if (user) {
+  if (user && user.id !== STATIC_DEMO_USER.id) {
     const telemetry = await getDashboardTelemetry(user.id);
     return (
       <DashboardClient
@@ -28,7 +28,7 @@ export default async function DashboardPage({
   }
 
   // Publicly accessible read/interactive Demo Mode fed directly from static demoData.ts
-  if (isDemoQuery) {
+  if (isDemoQuery || user?.id === STATIC_DEMO_USER.id) {
     const demoTelemetry = getStaticDemoTelemetry();
     return (
       <DashboardClient

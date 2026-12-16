@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
@@ -172,16 +171,10 @@ export function LandingClient({ initialUser }: LandingClientProps) {
 
       {/* Hero Section */}
       <section className="relative overflow-hidden border-b border-slate-200/80 bg-white">
-        <div className="pointer-events-none absolute inset-0 opacity-45">
-          <Image
-            src="/images/radar-backdrop.png"
-            alt=""
-            fill
-            priority
-            className="object-cover object-right"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/92 to-white/40" />
-        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(79,70,229,0.08),transparent_55%),radial-gradient(circle_at_20%_80%,rgba(16,185,129,0.06),transparent_50%)]"
+        />
 
         <div className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">

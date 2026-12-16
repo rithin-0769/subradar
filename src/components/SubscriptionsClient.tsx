@@ -785,7 +785,7 @@ export function SubscriptionsClient({ user }: SubscriptionsClientProps) {
                               axisLine={false}
                               tickLine={false}
                               width={40}
-                              tickFormatter={(v) => `$${v}`}
+                              tickFormatter={(v) => `₹${Number(v).toLocaleString("en-IN")}`}
                             />
                             <Tooltip
                               formatter={(v) => [formatCurrency(Number(v ?? 0)), "Charged"]}

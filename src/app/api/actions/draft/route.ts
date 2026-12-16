@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { actionDrafts, anomalies, subscriptions } from "@/db/schema";
 import { getSessionUser } from "@/lib/auth";
+import { getStaticDemoBundle, STATIC_DEMO_USER } from "@/lib/demoData";
 import { draftActionEmail } from "@/lib/merchant-agent";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +20,10 @@ export async function GET(req: Request) {
     const user = await getSessionUser();
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    if (user.id === STATIC_DEMO_USER.id) {
+      return NextResponse.json({ drafts: [] });
     }
 
     const { searchParams } = new URL(req.url);
@@ -60,6 +65,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    if (user.id === STATIC_DEMO_USER.id) {
+      return NextResponse.json({ drafts: [] });
+    }
+
     const body = await req.json();
     const parsed = draftSchema.safeParse(body);
     if (!parsed.success) {
@@ -69,29 +78,42 @@ export async function POST(req: Request) {
       );
     }
 
-    const [sub] = await db
-      .select()
-      .from(subscriptions)
-      .where(
-        and(eq(subscriptions.id, parsed.data.subscriptionId), eq(subscriptions.userId, user.id))
-      )
-      .limit(1);
+    let sub;
+    let subAnomalies;
+
+    if (user.id === STATIC_DEMO_USER.id) {
+      const demo = getStaticDemoBundle();
+      sub = demo.subscriptions.find((s) => s.id === parsed.data.subscriptionId);
+      subAnomalies = demo.anomalies
+        .filter((a) => a.subscriptionId === parsed.data.subscriptionId)
+        .slice(0, 2);
+    } else {
+      const [dbSub] = await db
+        .select()
+        .from(subscriptions)
+        .where(
+          and(eq(subscriptions.id, parsed.data.subscriptionId), eq(subscriptions.userId, user.id))
+        )
+        .limit(1);
+      sub = dbSub;
+      subAnomalies = sub
+        ? await db
+            .select()
+            .from(anomalies)
+            .where(
+              and(
+                eq(anomalies.userId, user.id),
+                eq(anomalies.subscriptionId, sub.id),
+                eq(anomalies.status, "open")
+              )
+            )
+            .limit(2)
+        : [];
+    }
 
     if (!sub) {
       return NextResponse.json({ error: "Subscription not found." }, { status: 404 });
     }
-
-    const subAnomalies = await db
-      .select()
-      .from(anomalies)
-      .where(
-        and(
-          eq(anomalies.userId, user.id),
-          eq(anomalies.subscriptionId, sub.id),
-          eq(anomalies.status, "open")
-        )
-      )
-      .limit(2);
 
     const anomalySummary =
       subAnomalies.length > 0
@@ -121,6 +143,28 @@ export async function POST(req: Request) {
       userEmail: user.isDemo ? "aarav.sharma@example.in" : user.email,
       anomalySummary,
     });
+
+    if (user.id === STATIC_DEMO_USER.id) {
+      return NextResponse.json(
+        {
+          draft: {
+            id: `demo-draft-${Date.now()}`,
+            userId: user.id,
+            subscriptionId: sub.id,
+            actionType: parsed.data.actionType,
+            tone: parsed.data.tone,
+            recipientEmail: generated.recipientEmail,
+            subject: generated.subject,
+            body: generated.body,
+            engineMode: generated.engineMode,
+            createdAt: new Date().toISOString(),
+            canonicalName: sub.canonicalName,
+            category: sub.category,
+          },
+        },
+        { status: 201 }
+      );
+    }
 
     const [saved] = await db
       .insert(actionDrafts)

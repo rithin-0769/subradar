@@ -7,7 +7,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { actionDrafts, anomalies, subscriptions } from "@/db/schema";
 import { getSessionUser } from "@/lib/auth";
-import { getStaticDemoTelemetry } from "@/lib/demoData";
+import { getStaticDemoTelemetry, STATIC_DEMO_USER } from "@/lib/demoData";
 import { draftActionEmail } from "@/lib/merchant-agent";
 
 const draftEmailSchema = z
@@ -83,8 +83,8 @@ export async function POST(req: Request) {
     const explicitAction = parsed.data.action_type ?? parsed.data.actionType;
     const tone = parsed.data.tone;
 
-    // Support unauthenticated public /dashboard?demo=true strictly against static demo IDs
-    if (!user) {
+    // Support unauthenticated or stateless Demo Mode strictly against static demo IDs
+    if (!user || user.id === STATIC_DEMO_USER.id) {
 
       const demoTelemetry = getStaticDemoTelemetry();
       const demoSub = demoTelemetry.detectedSubscriptions.find((s) => s.id === subId);

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 const SESSION_COOKIE_NAME = "subradar_session";
+const STATIC_DEMO_COOKIE_NAME = "subradar_static_demo";
 
 const PROTECTED_PREFIXES = [
   "/dashboard",
@@ -31,7 +32,8 @@ export function proxy(request: NextRequest) {
   }
 
   const sessionCookie = request.cookies.get(SESSION_COOKIE_NAME)?.value;
-  if (!sessionCookie) {
+  const staticDemoCookie = request.cookies.get(STATIC_DEMO_COOKIE_NAME)?.value;
+  if (!sessionCookie && staticDemoCookie !== "1") {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/auth";
     loginUrl.searchParams.set("next", pathname);

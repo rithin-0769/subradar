@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { subscriptions, transactions } from "@/db/schema";
 import { getSessionUser } from "@/lib/auth";
+import { getStaticDemoBundle, STATIC_DEMO_USER } from "@/lib/demoData";
 import { recomputeAnomaliesForUser } from "@/lib/pipeline";
 import {
   computeMonthlyNormalized,
@@ -24,12 +25,15 @@ export async function GET(req: Request) {
     const filter = searchParams.get("filter") ?? "all";
     const search = (searchParams.get("search") ?? "").trim().toLowerCase();
 
-    const rows = await db
-      .select()
-      .from(transactions)
-      .where(eq(transactions.userId, user.id))
-      .orderBy(desc(transactions.txDate), desc(transactions.createdAt))
-      .limit(500);
+    const rows =
+      user.id === STATIC_DEMO_USER.id
+        ? getStaticDemoBundle().transactions
+        : await db
+            .select()
+            .from(transactions)
+            .where(eq(transactions.userId, user.id))
+            .orderBy(desc(transactions.txDate), desc(transactions.createdAt))
+            .limit(500);
 
     const counts = {
       all: rows.length,

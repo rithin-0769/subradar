@@ -14,9 +14,12 @@ import {
   attachSessionCookie,
   createSession,
   getSessionUser,
+  isSecureRequest,
+  STATIC_DEMO_COOKIE_NAME,
   toSafeUser,
 } from "@/lib/auth";
 import { buildDemoStatementRows } from "@/lib/demo-data";
+import { STATIC_DEMO_USER } from "@/lib/demoData";
 import { ingestTransactionsForUser } from "@/lib/pipeline";
 
 export async function POST(req: Request) {
@@ -53,7 +56,7 @@ export async function POST(req: Request) {
       const demoRows = buildDemoStatementRows();
       const summary = await ingestTransactionsForUser({
         userId: current.id,
-        fileName: "chase_sapphire_6mo_demo.csv",
+        fileName: "hdfc_statement_6mo_demo.csv",
         fileType: "demo",
         rows: demoRows,
       });
@@ -69,7 +72,7 @@ export async function POST(req: Request) {
       .insert(users)
       .values({
         email: `demo-${slug}@sandbox.subradar.app`,
-        name: "Alex Morgan (Demo)",
+        name: "Aarav Sharma (Demo)",
         passwordHash: null,
         isDemo: true,
         authProvider: "demo",
@@ -82,7 +85,7 @@ export async function POST(req: Request) {
       const demoRows = buildDemoStatementRows();
       summary = await ingestTransactionsForUser({
         userId: demoUser.id,
-        fileName: "chase_sapphire_6mo_demo.csv",
+        fileName: "hdfc_statement_6mo_demo.csv",
         fileType: "demo",
         rows: demoRows,
       });
@@ -96,10 +99,18 @@ export async function POST(req: Request) {
     attachSessionCookie(res, session.token, session.expiresAt, req);
     return res;
   } catch (err) {
-    console.error("POST /api/auth/demo error:", err);
-    return NextResponse.json(
-      { error: "Failed to launch Demo Mode workspace." },
-      { status: 500 }
+    console.warn("POST /api/auth/demo falling back to stateless demo mode:", err);
+    const res = NextResponse.json(
+      { user: STATIC_DEMO_USER, staticDemo: true },
+      { status: 200 }
     );
+    res.cookies.set(STATIC_DEMO_COOKIE_NAME, "1", {
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 7,
+      secure: isSecureRequest(req),
+    });
+    return res;
   }
 }

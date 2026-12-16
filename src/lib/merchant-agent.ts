@@ -1211,20 +1211,20 @@ export async function draftActionEmail(params: DraftEmailParams): Promise<{
   } else if (params.actionType === "refund") {
     subject =
       hasHike && prevAmt
-        ? `Refund Request for Unannounced Price Increase (${amt} on ${params.lastChargeDate}) — ${params.merchantName}`
-        : `Refund & Cancellation Request (${amt} on ${params.lastChargeDate}) — ${params.merchantName}`;
+        ? `Refund Request for Unannounced Price Increase (${amt} on ${chargeDateFormatted}) — ${params.merchantName}`
+        : `Refund & Cancellation Request (${amt} on ${chargeDateFormatted}) — ${params.merchantName}`;
 
     const hikeContext =
       hasHike && prevAmt
-        ? `My billing rate jumped from ${prevAmt} to ${amt} on ${params.lastChargeDate} without my active renewal confirmation.`
-        : `My ${params.billingCycle} subscription renewed for ${amt} on ${params.lastChargeDate}, and I intended to cancel prior to the renewal date.`;
+        ? `My billing rate jumped from ${prevAmt} to ${amt} on ${chargeDateFormatted} without my active renewal confirmation.`
+        : `My ${params.billingCycle} subscription renewed for ${amt} on ${chargeDateFormatted}, and I intended to cancel prior to the renewal date.`;
 
     if (params.tone === "concise") {
-      body = `${greeting}\n\nI am requesting a refund of ${amt} charged on ${params.lastChargeDate} for my ${params.merchantName} account (${params.userEmail}), along with cancellation of future auto-renewals. ${hikeContext}\n\n${signOff}`;
+      body = `${greeting}\n\nI am requesting a refund of ${amt} charged on ${chargeDateFormatted} for my ${params.merchantName} account (${params.userEmail}), along with cancellation of future auto-renewals and revocation of any active UPI AutoPay / RBI e-mandate. ${hikeContext}\n\n${signOff}`;
     } else if (params.tone === "firm") {
-      body = `${greeting}\n\nI am writing to request a full refund of the ${amt} charge posted on ${params.lastChargeDate} to my account (${params.userEmail}), and the immediate cancellation of my ${params.billingCycle} ${params.merchantName} plan.\n\n${hikeContext} I have not utilized the service for this new billing period and request that the ${amt} charge be reversed to my original payment method within 5–7 business days.\n\n${signOff}`;
+      body = `${greeting}\n\nI am writing to request a full refund of the ${amt} charge posted on ${chargeDateFormatted} to my account (${params.userEmail}), and the immediate cancellation of my ${params.billingCycle} ${params.merchantName} plan along with revocation of any UPI AutoPay / RBI e-mandate.\n\n${hikeContext} I have not utilized the service for this new billing period and request that the ${amt} charge be reversed to my original payment method within 5–7 business days.\n\n${signOff}`;
     } else {
-      body = `${greeting}\n\nI'm reaching out regarding a recent ${amt} charge from ${params.merchantName} on ${params.lastChargeDate} on my account (${params.userEmail}).\n\n${hikeContext} Would you be able to issue a courtesy refund for this ${amt} renewal and cancel future recurring billing on my account?\n\n${signOff}`;
+      body = `${greeting}\n\nI'm reaching out regarding a recent ${amt} charge from ${params.merchantName} on ${chargeDateFormatted} on my account (${params.userEmail}).\n\n${hikeContext} Would you be able to issue a courtesy refund for this ${amt} renewal and cancel future recurring billing / auto-debit mandates on my account?\n\n${signOff}`;
     }
   } else {
     // downgrade / price-hike retention
@@ -1235,8 +1235,8 @@ export async function draftActionEmail(params: DraftEmailParams): Promise<{
 
     const detail =
       hasHike && prevAmt
-        ? `I've enjoyed using ${params.merchantName}, but I noticed my latest ${params.billingCycle} bill on ${params.lastChargeDate} increased from ${prevAmt} to ${amt}. Before cancelling, I wanted to ask whether I can stay on my previous ${prevAmt} rate or downgrade to a lower-cost tier.`
-        : `I currently pay ${amt} (${params.billingCycle}, last billed ${params.lastChargeDate}) for ${params.merchantName} on ${params.userEmail}. Before cancelling to reduce my recurring costs, could you let me know if there is a lower-cost plan, student/loyalty discount, or pause option available?`;
+        ? `I've enjoyed using ${params.merchantName}, but I noticed my latest ${params.billingCycle} bill on ${chargeDateFormatted} increased from ${prevAmt} to ${amt}. Before cancelling, I wanted to ask whether I can stay on my previous ${prevAmt} rate or downgrade to a lower-cost tier.`
+        : `I currently pay ${amt} (${params.billingCycle}, last billed ${chargeDateFormatted}) for ${params.merchantName} on ${params.userEmail}. Before cancelling to reduce my recurring costs, could you let me know if there is a lower-cost plan, student/loyalty discount, or pause option available?`;
 
     body = `${greeting}\n\n${detail}\n\nIf a lower-cost tier is not available, please let me know so I can cancel before my next renewal date.\n\n${signOff}`;
   }

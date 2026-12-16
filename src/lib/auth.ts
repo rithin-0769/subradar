@@ -6,6 +6,8 @@ import { db } from "@/db";
 import { sessions, users, type User } from "@/db/schema";
 
 export const SESSION_COOKIE_NAME = "subradar_session";
+export const STATIC_DEMO_COOKIE_NAME = "subradar_static_demo";
+export const STATIC_DEMO_USER_ID = "00000000-0000-4000-8000-000000000001";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
 
 export function hashPassword(password: string): string {
@@ -73,6 +75,13 @@ export function clearSessionCookie(response: NextResponse, req?: Request) {
     maxAge: 0,
     secure: isSecureRequest(req),
   });
+  response.cookies.set(STATIC_DEMO_COOKIE_NAME, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+    secure: isSecureRequest(req),
+  });
 }
 
 export type SafeUser = {
@@ -96,10 +105,29 @@ export function toSafeUser(user: User): SafeUser {
 }
 
 export async function getSessionUser(): Promise<SafeUser | null> {
+  const staticFallback = async (): Promise<SafeUser | null> => {
+    try {
+      const cookieStore = await cookies();
+      if (cookieStore.get(STATIC_DEMO_COOKIE_NAME)?.value === "1") {
+        return {
+          id: STATIC_DEMO_USER_ID,
+          email: "demo@sandbox.subradar.app",
+          name: "Aarav Sharma (Demo)",
+          isDemo: true,
+          authProvider: "demo",
+          createdAt: "2026-01-01T00:00:00.000Z",
+        };
+      }
+    } catch {
+      // ignore
+    }
+    return null;
+  };
+
   try {
     const cookieStore = await cookies();
     const rawToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-    if (!rawToken) return null;
+    if (!rawToken) return await staticFallback();
 
     const tokenHash = hashToken(rawToken);
     const now = new Date();
@@ -113,14 +141,14 @@ export async function getSessionUser(): Promise<SafeUser | null> {
       .where(and(eq(sessions.tokenHash, tokenHash), gt(sessions.expiresAt, now)))
       .limit(1);
 
-    if (rows.length === 0) return null;
+    if (rows.length === 0) return await staticFallback();
     const user = rows[0].user;
     if (user.expiresAt && user.expiresAt < now) {
-      return null;
+      return await staticFallback();
     }
     return toSafeUser(user);
   } catch {
-    return null;
+    return await staticFallback();
   }
 }
 

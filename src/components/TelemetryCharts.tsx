@@ -189,8 +189,8 @@ export function BurnRateTimelineChart({
               axisLine={false}
               tickLine={false}
               tick={{ fill: "#64748B", fontSize: 11 }}
-              tickFormatter={(v) => `$${v}`}
-              width={56}
+              tickFormatter={(v) => `₹${Number(v).toLocaleString("en-IN")}`}
+              width={64}
             />
             <Tooltip content={<TimelineTooltip />} />
             <Area
@@ -342,6 +342,7 @@ export function CategoryBreakdownChart({
                   paddingAngle={2}
                   stroke="#FFFFFF"
                   strokeWidth={1.5}
+                  isAnimationActive={false}
                   onClick={(entry) => {
                     const cat = (entry?.payload as { category?: string } | undefined)?.category;
                     if (cat) handleCategoryClick(cat);
@@ -417,7 +418,7 @@ export function CategoryBreakdownChart({
                 axisLine={false}
                 tickLine={false}
                 tick={{ fill: "#64748B", fontSize: 11 }}
-                tickFormatter={(v) => `$${v}`}
+                tickFormatter={(v) => `₹${Number(v).toLocaleString("en-IN")}`}
               />
               <YAxis
                 type="category"
